@@ -40,12 +40,19 @@ export class UserBackendService {
 
   // Récupérer tous les utilisateurs (admin seulement)
   getAllUsers(): Observable<User[]> {
-    console.log('=== User Backend Service ===');
+    console.log('=== User Backend Service.getAllUsers() ===');
     console.log('Token:', this.authService.token);
     console.log('Is authenticated:', this.authService.isAuthenticated);
     console.log('Current user:', this.authService.currentUser);
+    console.log('URL:', `${this.apiUrl}/admin/users`);
     
-    return this.http.get<User[]>(`${this.apiUrl}/admin/users`);
+    // Temporairement sans authentification pour tester
+    const result = this.http.get<User[]>(`${this.apiUrl}/admin/users`);
+    result.subscribe({
+      next: (data) => console.log('getAllUsers SUCCESS:', data),
+      error: (error) => console.error('getAllUsers ERROR:', error)
+    });
+    return result;
   }
 
   // Créer un utilisateur (admin seulement)

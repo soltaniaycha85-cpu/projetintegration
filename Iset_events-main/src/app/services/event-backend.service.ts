@@ -85,8 +85,8 @@ export class EventBackendService {
   // Obtenir les événements de l'organisateur connecté
   getMyEvents(): Observable<Event[]> {
     console.log('=== EventBackendService.getMyEvents() ===');
-    console.log('URL:', `${this.apiUrl}/events/all`);
-    const result = this.http.get<Event[]>(`${this.apiUrl}/events/all`);
+    console.log('URL:', `${this.apiUrl}/events/my-events`);
+    const result = this.http.get<Event[]>(`${this.apiUrl}/events/my-events`);
     result.subscribe({
       next: (data) => console.log('getMyEvents SUCCESS:', data),
       error: (error) => console.error('getMyEvents ERROR:', error)
@@ -103,8 +103,16 @@ export class EventBackendService {
 
   // Créer un événement (pour les organisateurs)
   createEvent(eventData: CreateEventRequest): Observable<Event> {
-    console.log('Creating event:', eventData);
-    return this.http.post<Event>(`${this.apiUrl}/events`, eventData);
+    console.log('=== CREATING EVENT ===');
+    console.log('Event data:', eventData);
+    console.log('URL:', `${this.apiUrl}/events`);
+    
+    const result = this.http.post<Event>(`${this.apiUrl}/events`, eventData);
+    result.subscribe({
+      next: (data) => console.log('createEvent SUCCESS:', data),
+      error: (error) => console.error('createEvent ERROR:', error)
+    });
+    return result;
   }
 
   // Mettre à jour un événement

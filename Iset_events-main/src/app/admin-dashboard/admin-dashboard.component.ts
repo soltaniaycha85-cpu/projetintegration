@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../services/auth-backend.service';
@@ -64,7 +64,8 @@ export class AdminDashboardComponent implements OnInit {
     private fb: FormBuilder,
     private authService: AuthService,
     private userBackendService: UserBackendService,
-    private eventBackendService: EventBackendService
+    private eventBackendService: EventBackendService,
+    private cd: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -108,20 +109,44 @@ export class AdminDashboardComponent implements OnInit {
     // Charger les utilisateurs depuis le backend
     this.userBackendService.getAllUsers().subscribe({
       next: (users) => {
-        console.log('Users loaded from backend:', users);
-        this.users = users.map(user => ({
-          id: user.id,
-          name: user.firstname + ' ' + user.lastname,
-          email: user.email,
-          phone: user.phone,
-          role: user.roles.includes('ADMIN') ? 'admin' : 
-                user.roles.includes('ORGANISATEUR') ? 'organisateur' : 'participant',
-          createdAt: user.createdAt
-        }));
+        console.log('=== USERS LOADED FROM BACKEND ===');
+        console.log('Raw users:', users);
+        console.log('Users length:', users.length);
+        
+        this.users = users.map((user, index) => {
+          console.log(`=== Processing user ${index} ===`);
+          console.log('User ID:', user.id);
+          console.log('User email:', user.email);
+          console.log('User roles:', user.roles);
+          console.log('Type of roles:', typeof user.roles);
+          console.log('Is array?', Array.isArray(user.roles));
+          console.log('Has ADMIN?', user.roles && user.roles.includes('ADMIN'));
+          console.log('Has ORGANISATEUR?', user.roles && user.roles.includes('ORGANISATEUR'));
+          
+          const mappedUser = {
+            id: user.id,
+            name: user.firstname + ' ' + user.lastname,
+            email: user.email,
+            phone: user.phone,
+            role: user.roles.includes('ADMIN') ? 'admin' : 
+                  user.roles.includes('ORGANISATEUR') ? 'organisateur' : 'participant',
+            createdAt: user.createdAt
+          };
+          
+          console.log('Mapped user:', mappedUser);
+          return mappedUser;
+        });
+        
+        console.log('=== FINAL USERS ARRAY ===');
+        console.log('Final users:', this.users);
+        console.log('Final users length:', this.users.length);
         
         this.totalUsers = this.users.length;
         this.organisateursCount = this.users.filter(u => u.role === 'organisateur').length;
         this.participantsCount = this.users.filter(u => u.role === 'participant').length;
+        
+        // Forcer la détection de changement
+        this.cd.detectChanges();
         
         this.organisateurPercentage = this.totalUsers > 0 
           ? Math.round((this.organisateursCount / this.totalUsers) * 100) 
@@ -274,10 +299,20 @@ export class AdminDashboardComponent implements OnInit {
   }
 
   get filteredUsers() {
-    return this.users.filter(user =>
+    console.log('=== FILTERED USERS GETTER ===');
+    console.log('this.users:', this.users);
+    console.log('this.users length:', this.users.length);
+    console.log('searchUser:', this.searchUser);
+    
+    const filtered = this.users.filter(user =>
       user.name.toLowerCase().includes(this.searchUser.toLowerCase()) ||
       user.email.toLowerCase().includes(this.searchUser.toLowerCase())
     );
+    
+    console.log('filtered users:', filtered);
+    console.log('filtered users length:', filtered.length);
+    
+    return filtered;
   }
 
   get filteredEvents() {
